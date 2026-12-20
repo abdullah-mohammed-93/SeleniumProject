@@ -1,8 +1,8 @@
-
 package pages;
 
 import java.time.Duration;
 
+import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -13,54 +13,76 @@ public class SignUpPage {
     private WebDriver driver;
     private WebDriverWait wait;
 
-    // Locators
     private By usernameField = By.id("sign-username");
     private By passwordField = By.id("sign-password");
-    private By signUpButton = By.xpath("//button[text()='Sign up']");
-    private By closeButton = By.xpath(
-        "//div[@id='signInModal']//button[text()='Close']"
+
+    private By signUpButton = By.xpath(
+        "//div[@id='signInModal']//button[normalize-space()='Sign up']"
     );
 
-    // Constructor
+    private By signUpModal = By.id("signInModal");
+
+    private By closeButton = By.xpath(
+        "//div[@id='signInModal']//button[normalize-space()='Close']"
+    );
+
     public SignUpPage(WebDriver driver) {
-
         this.driver = driver;
-
-        wait = new WebDriverWait(
-            driver,
-            Duration.ofSeconds(10)
-        );
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
-    // Enter Username
     public void enterUsername(String username) {
-
         wait.until(
             ExpectedConditions.visibilityOfElementLocated(usernameField)
-        ).sendKeys(username);
+        ).clear();
+
+        driver.findElement(usernameField).sendKeys(username);
     }
 
-    // Enter Password
     public void enterPassword(String password) {
-
         wait.until(
             ExpectedConditions.visibilityOfElementLocated(passwordField)
-        ).sendKeys(password);
+        ).clear();
+
+        driver.findElement(passwordField).sendKeys(password);
     }
 
-    // Click Sign Up
     public void clickSignUp() {
-
         wait.until(
             ExpectedConditions.elementToBeClickable(signUpButton)
         ).click();
     }
 
-    // Close Sign Up Window
+    public String getSignUpAlertMessage() {
+        Alert alert = wait.until(
+            ExpectedConditions.alertIsPresent()
+        );
+
+        String message = alert.getText();
+        alert.accept();
+
+        return message;
+    }
+
     public void closeSignUp() {
 
+        // If the modal is already closed, do not click Close again.
+        if (driver.findElements(signUpModal).isEmpty()) {
+            return;
+        }
+
+        boolean modalVisible =
+            driver.findElement(signUpModal).isDisplayed();
+
+        if (modalVisible) {
+
+            wait.until(
+                ExpectedConditions.elementToBeClickable(closeButton)
+            ).click();
+        }
+
         wait.until(
-            ExpectedConditions.elementToBeClickable(closeButton)
-        ).click();
+            ExpectedConditions.invisibilityOfElementLocated(signUpModal)
+        );
     }
 }
